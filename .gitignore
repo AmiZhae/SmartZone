@@ -1,0 +1,141 @@
+# ============================================================
+# SMARTZONE AI - GIT IGNORE
+# ============================================================
+
+
+# Python virtual environments
+
+.venv/
+venv/
+env/
+ENV/
+
+
+# Python generated files
+
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+
+# Environment variables and secrets
+
+.env
+.env.*
+!.env.example
+secrets.json
+credentials.json
+local_settings.py
+*.pem
+*.key
+
+
+# Django databases
+
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+
+# Django generated files and private media
+
+media/
+staticfiles/
+
+
+# Edge System evidence and generated files
+
+evidence/
+runs/
+*.log
+
+
+# YOLOv5 model weights and exported models
+
+*.pt
+*.pth
+*.onnx
+*.engine
+*.tflite
+*.torchscript
+*.safetensors
+
+
+# Android generated files
+
+.gradle/
+.kotlin/
+build/
+.cxx/
+.externalNativeBuild/
+captures/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+
+# Android signing credentials
+
+*.jks
+*.keystore
+keystore.properties
+key.properties
+
+
+# IDE configuration
+
+.idea/
+.vscode/
+*.iml
+
+
+# Operating system files
+
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+
+# Temporary and backup files
+
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+~$*
+# ============================================================
+# SMARTZONE LOCAL TEST ARTIFACTS
+# ============================================================
+
+/snapshot_test.jpg
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+experiment_outputs/
+test_outputs/
+SmartZone_Evidence/
+
+set_env.ps1
+local_env.ps1
+secrets.ps1
+
+
+# Local Java modernization tooling
+
+/.github/modernize/
+
