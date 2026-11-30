@@ -1,4 +1,4 @@
-# SmartZone AI
+# SmartZone
 
 ### Intelligent Event-Based Restricted Zone Monitoring System
 
@@ -9,7 +9,7 @@
 ![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-blue)
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 
-SmartZone AI is an intelligent security monitoring system that combines
+SmartZone is an intelligent security monitoring system that combines
 real-time person detection, virtual restricted zone monitoring,
 event-based evidence collection, a Django REST API, and a native
 Android application.
@@ -50,7 +50,7 @@ This project was developed as a university final-term project.
 
 ## Project Overview
 
-SmartZone AI consists of three interconnected systems:
+SmartZone consists of three interconnected systems:
 
 1. Edge System
 2. Service System
@@ -84,7 +84,7 @@ Detection instability, temporary occlusion, and movement near a
 restricted zone boundary can also produce unnecessary or repeated
 detection events.
 
-SmartZone AI addresses these problems by combining person detection
+SmartZone addresses these problems by combining person detection
 with virtual zone monitoring and temporal event stabilization.
 
 Instead of treating every detected person as a security incident,
@@ -195,7 +195,7 @@ Responsibilities:
 
 ### 1. Real-Time Person Detection
 
-SmartZone AI uses a pretrained YOLOv5s model to detect people
+SmartZone uses a pretrained YOLOv5s model to detect people
 from webcam frames.
 
 The monitoring system focuses on the person class from the
@@ -491,12 +491,12 @@ The following instructions use Windows PowerShell.
 
 ### 1. Obtain the Project
 
-Clone the SmartZone AI repository once its GitHub URL
+Clone the SmartZone repository once its GitHub URL
 has been published.
 
 ```powershell
-git clone https://github.com/AmiZhae/SmartZone-AI.git
-cd SmartZone-AI
+git clone https://github.com/AmiZhae/SmartZone.git
+cd SmartZone
 ```
 
 The repository URL is planned and will be verified after
@@ -568,7 +568,7 @@ python manage.py check
 
 ### 3. Configure API Accounts
 
-SmartZone AI separates Edge System upload permissions
+SmartZone separates Edge System upload permissions
 from Android viewer permissions.
 
 Open the Django shell:
@@ -915,7 +915,7 @@ Example request:
 
 ## Authentication and Security
 
-SmartZone AI uses Django REST Framework Token Authentication.
+SmartZone uses Django REST Framework Token Authentication.
 
 Authenticated requests include an authorization header:
 
@@ -1129,7 +1129,7 @@ To be added after successful PythonAnywhere deployment.
 
 ## Experimental Evaluation
 
-The experimental evaluation will compare SmartZone AI
+The experimental evaluation will compare SmartZone
 with a basic YOLOv5 object detection and change
 detection approach.
 
@@ -1291,7 +1291,7 @@ remain pending.
 
 ### YOLOv5
 
-SmartZone AI integrates YOLOv5 as an external
+SmartZone integrates YOLOv5 as an external
 object detection component.
 
 - Developer: Ultralytics
@@ -1311,7 +1311,7 @@ preparation.
 The original YOLOv5 Git history has been preserved
 in a separate local backup.
 
-### SmartZone AI Licensing
+### SmartZone Licensing
 
 YOLOv5 is distributed under AGPL-3.0 in the
 included upstream source version.
@@ -1328,7 +1328,7 @@ or replace the original third-party license terms.
 
 ### Other External Technologies
 
-SmartZone AI also uses external libraries and
+SmartZone also uses external libraries and
 frameworks including:
 
 - PyTorch
@@ -1350,7 +1350,7 @@ licenses.
 
 **GitHub:** [AmiZhae](https://github.com/AmiZhae)
 
-**Project:** SmartZone AI
+**Project:** SmartZone
 
 **Project Type:** University Final-Term Project
 
@@ -1378,4 +1378,4 @@ final project documentation.
 
 ---
 
-SmartZone AI — Intelligent Security Through Event-Based Monitoring.
+SmartZone — Intelligent Security Through Event-Based Monitoring.
