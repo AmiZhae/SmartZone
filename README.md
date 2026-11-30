@@ -7,6 +7,7 @@
 ![Django](https://img.shields.io/badge/Backend-Django-darkgreen)
 ![Kotlin](https://img.shields.io/badge/Android-Kotlin-purple)
 ![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-blue)
+![License](https://img.shields.io/badge/License-AGPL--3.0-blue)
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 
 SmartZone is an intelligent security monitoring system that combines
@@ -44,7 +45,9 @@ This project was developed as a university final-term project.
 - [Current Limitations](#current-limitations)
 - [Development Progress](#development-progress)
 - [External Components and Licensing](#external-components-and-licensing)
+- [AI Usage Disclosure](#ai-usage-disclosure)
 - [Author](#author)
+- [Acknowledgements](#acknowledgements)
 
 ---
 
@@ -92,7 +95,7 @@ the system generates meaningful events when restricted zone
 occupancy changes.
 
 The effectiveness of this approach will be evaluated experimentally
-against a basic object detection and change detection system.
+against a basic YOLOv5 object detection and change detection system.
 
 ---
 
@@ -119,9 +122,10 @@ flowchart TD
     A[Webcam] --> B[YOLOv5 Person Detection]
     B --> C[Virtual Restricted Zone]
     C --> D[Zone State and Event Stabilization]
+
     D --> E[Security Event Generation]
     D --> F[Camera Heartbeat]
-    B --> G[Annotated Camera Snapshot]
+    D --> G[Annotated Camera Snapshot]
 
     E --> H[Django REST API]
     F --> H
@@ -152,6 +156,7 @@ Responsibilities:
 - Capture security event evidence.
 - Maintain local event records.
 - Upload security events.
+- Retry unsuccessful event uploads.
 - Send periodic camera heartbeats.
 - Upload annotated camera snapshots.
 
@@ -163,6 +168,7 @@ Framework.
 Responsibilities:
 
 - Authenticate API requests.
+- Enforce account permissions.
 - Receive security event uploads.
 - Store security event metadata.
 - Store captured evidence images.
@@ -188,6 +194,18 @@ Responsibilities:
 - Display detailed security event information.
 - Provide a full-screen evidence viewer.
 - Manage application settings and connection diagnostics.
+
+### Communication Protocols
+
+| Connection        | Development          | Planned Production   |
+| ----------------- | -------------------- | -------------------- |
+| Edge to Service   | HTTP, port 8000      | HTTPS, port 443      |
+| Client to Service | HTTP, port 8000      | HTTPS, port 443      |
+| Data exchange     | REST API             | REST API             |
+| Authentication    | Token Authentication | Token Authentication |
+| Metadata format   | JSON                 | JSON                 |
+| Image upload      | Multipart form data  | Multipart form data  |
+| Image retrieval   | JPEG                 | JPEG                 |
 
 ---
 
@@ -244,7 +262,8 @@ Exit confirmation requires the restricted zone to remain
 unoccupied for a specified duration.
 
 These values are initial implementation parameters.
-Their effectiveness will be evaluated through experiments.
+Their effectiveness will be evaluated through controlled
+experiments.
 
 ### 5. Security Event Evidence
 
@@ -270,8 +289,8 @@ camera detection process.
 The system maintains local event records and retries
 unsuccessful uploads.
 
-Unique event identifiers help prevent duplicate event records
-during repeated upload attempts.
+Unique event identifiers help prevent duplicate database
+records when the same event is uploaded more than once.
 
 ### 7. Camera Connectivity Monitoring
 
@@ -292,12 +311,14 @@ The restricted zone supports three occupancy states:
 
 | State    | Description                                       |
 | -------- | ------------------------------------------------- |
-| CLEAR    | No confirmed person inside the restricted zone    |
+| CLEAR    | The zone is currently determined to be unoccupied |
 | OCCUPIED | A person is confirmed inside the restricted zone  |
 | UNKNOWN  | Occupancy cannot currently be determined reliably |
 
 Stale or unavailable monitoring information is treated
-as UNKNOWN rather than incorrectly reporting a safe zone.
+as UNKNOWN rather than incorrectly reporting a clear zone.
+
+The default zone-state freshness threshold is 20 seconds.
 
 ### 9. Remote Camera Monitoring
 
@@ -307,6 +328,9 @@ The Android application retrieves the latest available snapshot
 through authenticated REST APIs.
 
 The default snapshot upload interval is approximately 5 seconds.
+
+The Service System retains the latest camera snapshot rather
+than continuously accumulating historical monitoring snapshots.
 
 This feature provides near-real-time snapshot monitoring.
 It is not continuous video streaming.
@@ -346,7 +370,7 @@ The Android application provides:
 - Connection diagnostics.
 - Configurable monitoring refresh intervals.
 - Evidence thumbnail cache management.
-- Secure logout.
+- Logout and local session cleanup.
 
 ---
 
@@ -396,6 +420,9 @@ The Android application provides:
 
 ## Repository Structure
 
+The following diagram shows the main project directories
+and selected important files.
+
 ```text
 SmartZone/
 │
@@ -406,6 +433,11 @@ SmartZone/
 │   ├── snapshot_uploader.py
 │   ├── zone_state.py
 │   └── yolov5/
+│       ├── models/
+│       ├── utils/
+│       ├── detect.py
+│       ├── requirements.txt
+│       └── LICENSE
 │
 ├── DjangoServer/
 │   ├── manage.py
@@ -421,8 +453,6 @@ SmartZone/
 │       ├── models.py
 │       ├── serializers.py
 │       ├── permissions.py
-│       ├── pagination.py
-│       ├── history_views.py
 │       ├── urls.py
 │       ├── views.py
 │       └── tests.py
@@ -430,11 +460,11 @@ SmartZone/
 ├── AndroidApp/
 │   ├── app/
 │   │   └── src/
+│   │       ├── debug/
 │   │       └── main/
 │   │           ├── java/com/smartzone/
 │   │           │   ├── data/
 │   │           │   ├── ui/
-│   │           │   ├── viewmodel/
 │   │           │   └── MainActivity.kt
 │   │           ├── res/
 │   │           └── AndroidManifest.xml
@@ -445,6 +475,7 @@ SmartZone/
 │   └── gradlew.bat
 │
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
@@ -463,7 +494,7 @@ excluded from version control.
 - PyTorch-compatible CPU or GPU.
 - Internet or local network connection.
 - Sufficient storage for captured evidence.
-- YOLOv5s pretrained model weights.
+- Compatible YOLOv5s pretrained model weights.
 
 ### Service System
 
@@ -489,18 +520,25 @@ Gradle configuration files.
 
 The following instructions use Windows PowerShell.
 
+These instructions are intended for a fresh local installation.
+Existing installations should preserve their databases,
+credentials, configuration files, and virtual environments.
+
 ### 1. Obtain the Project
 
-Clone the SmartZone repository once its GitHub URL
-has been published.
+Clone the repository:
 
 ```powershell
 git clone https://github.com/AmiZhae/SmartZone.git
 cd SmartZone
 ```
 
-The repository URL is planned and will be verified after
-the initial GitHub publication.
+Repository URL:
+
+https://github.com/AmiZhae/SmartZone
+
+During private development, repository access requires
+authorization from the repository owner.
 
 ### 2. Django Service System Setup
 
@@ -539,10 +577,22 @@ $env:SMARTZONE_SECRET_KEY = (
 $env:SMARTZONE_DEBUG = "True"
 
 $env:SMARTZONE_ALLOWED_HOSTS = "localhost,127.0.0.1,10.0.2.2"
+
+$env:SMARTZONE_HSTS_SECONDS = "0"
+
+$env:SMARTZONE_TRUST_PROXY = "False"
 ```
 
 For a physical Android device, add the computer's local
 IPv4 address to SMARTZONE_ALLOWED_HOSTS.
+
+Example:
+
+```powershell
+$env:SMARTZONE_ALLOWED_HOSTS = "localhost,127.0.0.1,10.0.2.2,YOUR_COMPUTER_IPV4"
+```
+
+Replace YOUR_COMPUTER_IPV4 with the actual local IPv4 address.
 
 Use a persistent, securely stored secret key for an
 existing deployment instead of generating a new key
@@ -600,26 +650,18 @@ from getpass import getpass
 
 User = get_user_model()
 
-edge_user, _ = User.objects.get_or_create(
-    username="smartzone_edge"
+edge_user = User.objects.create_user(
+    username="smartzone_edge",
+    password=getpass("Edge account password: ")
 )
 
-edge_user.set_password(
-    getpass("Edge account password: ")
-)
-
-edge_user.save()
 edge_user.groups.add(edge_group)
 
-viewer_user, _ = User.objects.get_or_create(
-    username="smartzone_android"
+viewer_user = User.objects.create_user(
+    username="smartzone_android",
+    password=getpass("Viewer account password: ")
 )
 
-viewer_user.set_password(
-    getpass("Viewer account password: ")
-)
-
-viewer_user.save()
 viewer_user.groups.add(viewer_group)
 ```
 
@@ -643,7 +685,8 @@ Store these tokens securely.
 The Edge token is used by the Edge System.
 The Viewer token is used by the Android application.
 
-Never commit actual authentication tokens to GitHub.
+Never commit actual authentication tokens to GitHub
+or expose them in screenshots and project reports.
 
 Exit the Django shell:
 
@@ -652,8 +695,8 @@ exit()
 ```
 
 These account creation instructions are intended for a new
-database. Existing deployments should preserve their
-accounts unless credential changes are necessary.
+database. If the accounts already exist, reuse the existing
+accounts and tokens unless credential changes are necessary.
 
 ### 4. Start the Django Server
 
@@ -661,7 +704,7 @@ accounts unless credential changes are necessary.
 python manage.py runserver 0.0.0.0:8000
 ```
 
-Local server URL:
+Local server base URL:
 
 ```text
 http://127.0.0.1:8000/
@@ -673,6 +716,17 @@ Django administration interface:
 http://127.0.0.1:8000/admin/
 ```
 
+Dashboard API endpoint:
+
+```text
+http://127.0.0.1:8000/api/dashboard/
+```
+
+The dashboard API requires authentication.
+
+The Django development server is intended for local
+development and must not be used as a production server.
+
 ### 5. Edge System Setup
 
 Open another PowerShell terminal.
@@ -680,8 +734,10 @@ Open another PowerShell terminal.
 Navigate to the Edge System directory:
 
 ```powershell
-cd EdgeSystem
+cd "$HOME\Desktop\SmartZone\EdgeSystem"
 ```
+
+Adjust the path if the project is stored elsewhere.
 
 Create a virtual environment:
 
@@ -718,6 +774,12 @@ Install additional Edge System dependencies:
 python -m pip install opencv-python numpy requests
 ```
 
+Check installed dependency compatibility:
+
+```powershell
+python -m pip check
+```
+
 A fully pinned Edge System dependency specification
 will be added after environment verification.
 
@@ -736,6 +798,21 @@ Place the model file at:
 ```text
 EdgeSystem/yolov5/yolov5s.pt
 ```
+
+Verify the file:
+
+```powershell
+Test-Path .\yolov5\yolov5s.pt
+```
+
+Expected output:
+
+```text
+True
+```
+
+The exact model release and applicable model weights
+licensing terms must be verified before redistribution.
 
 ### 7. Configure the Edge System
 
@@ -757,6 +834,9 @@ Start the monitoring system:
 python main.py
 ```
 
+The Edge System requires a running Django Service System
+for successful remote uploads.
+
 ### 8. Configure the Restricted Zone
 
 Use the camera monitoring window to define the
@@ -771,6 +851,9 @@ restricted zone.
 
 The zone configuration is stored in config.json.
 
+The zone configuration should be adjusted according
+to the camera position and monitoring environment.
+
 ### 9. Android Client Setup
 
 Open Android Studio.
@@ -782,7 +865,7 @@ Allow Android Studio to synchronize Gradle dependencies.
 Alternatively, build the debug APK using PowerShell:
 
 ```powershell
-cd AndroidApp
+cd "$HOME\Desktop\SmartZone\AndroidApp"
 
 .\gradlew :app:assembleDebug
 ```
@@ -812,9 +895,18 @@ For a physical Android device:
 http://YOUR_COMPUTER_IPV4:8000/
 ```
 
+To identify the computer's local IPv4 address:
+
+```powershell
+ipconfig
+```
+
 The physical Android device and the computer must be
 connected to a network that allows communication
 between them.
+
+The computer firewall must allow the intended local
+development connection.
 
 Local HTTP connections are intended for development
 using the debug application configuration.
@@ -842,6 +934,7 @@ Example local development configuration:
 $env:SMARTZONE_DEBUG = "True"
 $env:SMARTZONE_ALLOWED_HOSTS = "localhost,127.0.0.1"
 $env:SMARTZONE_HSTS_SECONDS = "0"
+$env:SMARTZONE_TRUST_PROXY = "False"
 ```
 
 Production proxy settings must only be enabled after
@@ -856,6 +949,13 @@ verifying the hosting provider's trusted proxy behavior.
 
 Actual environment variable secrets must never be
 included in the repository.
+
+PowerShell environment variables configured using
+$env are normally scoped to the current process
+and its child processes.
+
+They must be configured again when required in
+a new terminal session.
 
 ---
 
@@ -877,6 +977,9 @@ included in the repository.
 | GET    | /api/events/history/    | Retrieve paginated event history  |
 | GET    | /api/events/{id}/       | Retrieve event details            |
 | GET    | /api/events/{id}/image/ | Retrieve protected evidence image |
+
+The id parameter represents the database identifier
+of the requested security event.
 
 ### Dashboard
 
@@ -911,6 +1014,41 @@ Example request:
 /api/events/history/?page=1&page_size=20&event_type=ZONE_ENTRY&sort=newest
 ```
 
+### Example Authenticated API Request
+
+```powershell
+$token = Read-Host "Enter Viewer API token"
+
+$headers = @{
+    Authorization = "Token $token"
+}
+
+Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8000/api/dashboard/" `
+    -Headers $headers `
+    -Method Get
+```
+
+Remove temporary token variables when they are no
+longer required:
+
+```powershell
+Remove-Variable token, headers
+```
+
+### Common HTTP Response Codes
+
+| Status Code | Description                        |
+| ----------- | ---------------------------------- |
+| 200         | Successful request                 |
+| 201         | Resource successfully created      |
+| 400         | Invalid request data               |
+| 401         | Authentication required or invalid |
+| 403         | Permission denied                  |
+| 404         | Requested resource not found       |
+| 405         | HTTP method not allowed            |
+| 500         | Internal server error              |
+
 ---
 
 ## Authentication and Security
@@ -925,16 +1063,21 @@ Authorization: Token YOUR_SECURITY_KEY
 
 ### Permission Separation
 
-| Permission                  | Edge Account                          | Viewer Account |
-| --------------------------- | ------------------------------------- | -------------- |
-| Upload security events      | Allowed                               | Restricted     |
-| Upload camera snapshots     | Allowed                               | Restricted     |
-| Send camera heartbeats      | Allowed                               | Restricted     |
-| Read security events        | Allowed                               | Allowed        |
-| Read dashboard statistics   | Allowed                               | Allowed        |
-| Read camera information     | Allowed                               | Allowed        |
-| Retrieve protected evidence | Allowed                               | Allowed        |
-| Android Viewer login        | Restricted for dedicated Edge account | Allowed        |
+| Permission                  | Edge Account | Viewer Account |
+| --------------------------- | ------------ | -------------- |
+| Upload security events      | Allowed      | Restricted     |
+| Upload camera snapshots     | Allowed      | Restricted     |
+| Send camera heartbeats      | Allowed      | Restricted     |
+| Read security events        | Allowed      | Allowed        |
+| Read dashboard statistics   | Allowed      | Allowed        |
+| Read camera information     | Allowed      | Allowed        |
+| Retrieve protected evidence | Allowed      | Allowed        |
+| Android Viewer login        | Restricted   | Allowed        |
+
+The permission table assumes dedicated accounts assigned
+only to their intended permission groups.
+
+Administrative accounts are managed separately.
 
 ### Security Measures
 
@@ -956,6 +1099,20 @@ API endpoints rather than unrestricted public media URLs.
 Production security behavior must be verified after cloud
 deployment.
 
+### Privacy Considerations
+
+SmartZone processes camera images that may contain
+identifiable individuals.
+
+The system should only be operated in authorized
+monitoring environments.
+
+Captured evidence must be handled according to applicable
+privacy requirements and institutional policies.
+
+Private camera images and security evidence must not
+be included in the public source code repository.
+
 ---
 
 ## Event Detection Algorithm
@@ -970,16 +1127,21 @@ flowchart TD
 
     D -->|Yes| E[Update Entry Confirmation]
     E --> F{Entry Confirmed?}
-    F -->|Yes| G[Transition to Occupied if Previously Unoccupied]
+
+    F -->|Yes| G{Previously Unoccupied?}
     F -->|No| H[Continue Monitoring]
+
+    G -->|Yes| L[Generate ZONE_ENTRY Event]
+    G -->|No| H
 
     D -->|No| I[Update Exit Confirmation]
     I --> J{Exit Duration Confirmed?}
-    J -->|Yes| K[Transition to Clear if Previously Occupied]
+
+    J -->|Yes| K{Previously Occupied?}
     J -->|No| H
 
-    G --> L[Generate ZONE_ENTRY Event on Transition]
-    K --> M[Generate ZONE_EXIT Event on Transition]
+    K -->|Yes| M[Generate ZONE_EXIT Event]
+    K -->|No| H
 
     L --> N[Capture Evidence and Queue Upload]
     M --> N
@@ -988,17 +1150,26 @@ flowchart TD
     H --> A
 ```
 
+This diagram represents the main event-generation logic.
+Additional implementation logic handles zone editing,
+camera failures, state resets, and background uploads.
+
 ### Entry Confirmation
 
 A person must be consistently detected inside the
 restricted zone for the configured number of frames
 before a new entry event is generated.
 
+The default entry confirmation requirement is
+5 consecutive frames.
+
 ### Exit Confirmation
 
 After the restricted zone becomes occupied, the
 absence of a person must persist for the configured
 exit duration before an exit event is generated.
+
+The default exit confirmation duration is 2 seconds.
 
 ### Event-Based Monitoring
 
@@ -1009,8 +1180,34 @@ while the restricted zone remains occupied.
 The current implementation uses frame-based entry
 confirmation and time-based exit confirmation.
 
-A separate event cooldown mechanism is not currently
-documented as an implemented feature.
+A separate event cooldown mechanism has not been
+established as an implemented and verified feature.
+
+### Zone State Management
+
+The system maintains three zone occupancy states:
+
+```mermaid
+stateDiagram-v2
+    [*] --> UNKNOWN
+
+    UNKNOWN --> CLEAR: Valid unoccupied observation
+    UNKNOWN --> OCCUPIED: Confirmed occupancy
+
+    CLEAR --> UNKNOWN: Unconfirmed entry or invalid observation
+    CLEAR --> OCCUPIED: Confirmed entry
+
+    OCCUPIED --> CLEAR: Confirmed exit
+    OCCUPIED --> UNKNOWN: Camera failure or zone editing
+
+    CLEAR --> UNKNOWN: Stale monitoring data
+```
+
+The diagram is a conceptual representation of
+zone occupancy behavior.
+
+An UNKNOWN state indicates that current occupancy
+information cannot be determined reliably.
 
 ---
 
@@ -1066,6 +1263,22 @@ with four primary navigation destinations.
 - Evidence thumbnail cache management.
 - Logout.
 
+### Connection Diagnostics
+
+The Android application can perform authenticated
+connection checks for the following services:
+
+| Diagnostic Check | Purpose                               |
+| ---------------- | ------------------------------------- |
+| Authentication   | Verify the Viewer security key        |
+| Dashboard        | Verify dashboard API availability     |
+| Camera           | Verify camera status API availability |
+| History          | Verify event history retrieval        |
+| Snapshot         | Verify snapshot metadata availability |
+
+A successful API connection does not necessarily
+indicate that the Edge System camera is online.
+
 ### Default Monitoring Configuration
 
 | Parameter                    | Default Value |
@@ -1077,6 +1290,25 @@ with four primary navigation destinations.
 
 Monitoring refresh intervals can be changed through
 the application settings.
+
+Actual refresh timing may vary depending on network
+latency and request processing time.
+
+### Evidence Cache Management
+
+The application maintains an in-memory thumbnail cache
+to reduce repeated image downloads.
+
+The cache management interface displays:
+
+- Current cache usage.
+- Maximum cache capacity.
+- Available cache capacity.
+- Number of cached thumbnails.
+- Cache utilization percentage.
+
+Clearing the local evidence cache does not delete
+security event records or images stored on the server.
 
 ---
 
@@ -1107,23 +1339,61 @@ camera heartbeats, and camera snapshots.
 The Android application will retrieve monitoring
 information from the deployed cloud server.
 
+### Planned Production Configuration
+
+- HTTPS communication.
+- Django DEBUG disabled.
+- Restricted allowed hosts.
+- Environment-based secret configuration.
+- Separate administrator, Edge, and Viewer accounts.
+- Persistent database storage.
+- Protected evidence storage.
+- Static file configuration.
+- Verified reverse proxy configuration.
+- Corresponding source availability for covered software.
+
 ### Deployment Status
 
-| Component                            | Status      |
-| ------------------------------------ | ----------- |
-| Local Edge System                    | Completed   |
-| Local Django Service System          | Completed   |
-| Local Android Client System          | Completed   |
-| Production configuration preparation | Completed   |
-| GitHub repository setup              | In progress |
-| PythonAnywhere deployment            | Pending     |
-| Cloud Edge integration               | Pending     |
-| Cloud Android integration            | Pending     |
-| Cloud performance testing            | Pending     |
+| Component                            | Status            |
+| ------------------------------------ | ----------------- |
+| Local Edge System                    | Completed         |
+| Local Django Service System          | Completed         |
+| Local Android Client System          | Completed         |
+| Production configuration preparation | Completed locally |
+| GitHub repository setup              | In progress       |
+| PythonAnywhere deployment            | Pending           |
+| Cloud Edge integration               | Pending           |
+| Cloud Android integration            | Pending           |
+| Cloud security testing               | Pending           |
+| Cloud performance testing            | Pending           |
+
+### GitHub Repository
+
+https://github.com/AmiZhae/SmartZone
 
 ### Cloud Service URL
 
 To be added after successful PythonAnywhere deployment.
+
+### Production Verification
+
+The following Django checks will be performed
+during cloud deployment:
+
+```bash
+python manage.py check
+
+python manage.py check --deploy
+
+python manage.py makemigrations --check --dry-run
+
+python manage.py migrate
+
+python manage.py collectstatic --noinput
+```
+
+The actual production configuration will be verified
+against the hosting provider's environment.
 
 ---
 
@@ -1136,6 +1406,28 @@ detection approach.
 The evaluation will investigate whether virtual zone
 monitoring and temporal confirmation improve the
 relevance and stability of generated security events.
+
+### Baseline System
+
+The baseline system is based on YOLOv5 person detection
+and basic object appearance change detection.
+
+The baseline records a detection event when a person
+changes from an undetected state to a detected state.
+
+The exact baseline implementation and configuration
+will be documented during the experimental evaluation.
+
+### Proposed System
+
+SmartZone combines:
+
+- YOLOv5 person detection.
+- Configurable virtual restricted zone monitoring.
+- Frame-based entry confirmation.
+- Time-based exit confirmation.
+- Event-based security evidence collection.
+- Restricted zone occupancy monitoring.
 
 ### Planned Test Scenarios
 
@@ -1164,12 +1456,28 @@ relevance and stability of generated security events.
 - Camera snapshot freshness.
 - System stability.
 
+### Experimental Methodology
+
 Baseline and proposed systems will be evaluated using
 comparable test conditions where possible.
+
+Controlled variables may include:
+
+- Camera position.
+- Lighting conditions.
+- Input video or monitoring scenario.
+- YOLOv5 model.
+- Detection confidence threshold.
+- Inference image size.
+- Hardware configuration.
+- Experiment duration.
 
 Differences between person appearance events and
 restricted zone occupancy events will be considered
 when interpreting the results.
+
+Security event traffic will be evaluated separately
+from periodic heartbeat and snapshot traffic.
 
 ### Experimental Results
 
@@ -1196,6 +1504,7 @@ the development of the three systems.
 - Security event uploads.
 - Camera heartbeat uploads.
 - Camera snapshot uploads.
+- Zone occupancy state transitions.
 
 ### Service System Testing
 
@@ -1236,13 +1545,31 @@ have been completed:
 - Static file collection.
 - Local integration regression testing.
 
-The production configuration check has no reported
-errors. Two advisory HSTS warnings remain because
-subdomain enforcement and browser preloading are
-intentionally disabled.
+During the local production configuration check,
+two advisory HSTS warnings remained because
+subdomain enforcement and browser preloading
+were intentionally disabled.
 
 Cloud-specific security and performance verification
 remain pending.
+
+### Integration Testing
+
+The local integration workflow consists of:
+
+1. Start the Django Service System.
+2. Start the Edge System.
+3. Configure the restricted zone.
+4. Authenticate the Android Client System.
+5. Enter the restricted zone.
+6. Verify the ZONE_ENTRY event.
+7. Leave the restricted zone.
+8. Verify the ZONE_EXIT event.
+9. Verify matching event metadata and evidence.
+10. Verify camera status and zone occupancy updates.
+
+Final cloud integration testing will be performed
+after successful PythonAnywhere deployment.
 
 ---
 
@@ -1267,8 +1594,12 @@ remain pending.
   disk capacity.
 - The current thumbnail cache is limited to
   the Android application session.
+- Page-number-based event pagination may be
+  affected by newly inserted security events.
 - Cloud hosting capacity and production performance
   have not yet been evaluated.
+- Fresh-install reproducibility has not yet been
+  fully verified.
 - Experimental performance improvements have
   not yet been established.
 
@@ -1285,56 +1616,105 @@ remain pending.
 | Phase 5 | Experimental Evaluation and Performance Analysis | Pending     |
 | Phase 6 | Final Documentation and Submission               | Pending     |
 
+### Phase 4 Development Roadmap
+
+- [x] Phase 4.1 - Deployment Preparation
+- [ ] Phase 4.2 - GitHub Repository Setup
+- [ ] Phase 4.3 - PythonAnywhere Environment Setup
+- [ ] Phase 4.4 - Django Cloud Deployment
+- [ ] Phase 4.5 - Cloud Database, Authentication and Evidence
+- [ ] Phase 4.6 - Edge System Cloud Integration
+- [ ] Phase 4.7 - Android Cloud Integration
+- [ ] Phase 4.8 - Cloud Security and Performance Testing
+- [ ] Phase 4.9 - Final Cloud Integration Testing
+
 ---
 
 ## External Components and Licensing
+
+### SmartZone License
+
+Copyright (C) 2026 AmiZhae
+
+The original SmartZone source code is licensed under
+the GNU Affero General Public License, version 3 only.
+
+SPDX-License-Identifier: AGPL-3.0-only
+
+This licensing declaration applies to the original
+SmartZone source code within:
+
+- EdgeSystem/
+- DjangoServer/
+- AndroidApp/
+
+Third-party components retain their respective copyright
+notices and license terms.
+
+This program is free software: you can redistribute it
+and/or modify it under the terms of the GNU Affero
+General Public License as published by the Free Software
+Foundation, version 3.
+
+This program is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR
+A PARTICULAR PURPOSE.
+
+See the GNU Affero General Public License for more details.
+
+The complete license text is available in the
+[LICENSE](LICENSE) file.
+
+Official license reference:
+
+https://www.gnu.org/licenses/agpl-3.0.html
 
 ### YOLOv5
 
 SmartZone integrates YOLOv5 as an external
 object detection component.
 
-- Developer: Ultralytics
-- Repository: https://github.com/ultralytics/yolov5
-- Upstream commit: cb2f17fd
-- License: GNU Affero General Public License v3.0
-- Integration: Vendored upstream source code
+| Information     | Details                                |
+| --------------- | -------------------------------------- |
+| Developer       | Ultralytics                            |
+| Project         | YOLOv5                                 |
+| Repository      | https://github.com/ultralytics/yolov5  |
+| Upstream commit | cb2f17fd                               |
+| License         | GNU Affero General Public License v3.0 |
+| Integration     | Vendored upstream source code          |
+| Location        | EdgeSystem/yolov5/                     |
 
-The original YOLOv5 license, copyright notices,
-documentation, and attribution are retained in
-the EdgeSystem/yolov5 directory.
+The original YOLOv5 source code, copyright notices,
+license, documentation, and attribution are retained
+in the EdgeSystem/yolov5 directory.
 
-No local modifications to the upstream YOLOv5
-source were reported at the time of repository
-preparation.
+The original upstream license is available at:
+
+[YOLOv5 License](EdgeSystem/yolov5/LICENSE)
+
+No modifications to the upstream YOLOv5 source were
+reported at the time of the initial source import.
 
 The original YOLOv5 Git history has been preserved
 in a separate local backup.
 
-### SmartZone Licensing
+The SmartZone project does not claim ownership of
+the original YOLOv5 source code.
 
-YOLOv5 is distributed under AGPL-3.0 in the
-included upstream source version.
+### Other Third-Party Components
 
-Applicable licensing obligations must be satisfied
-when distributing or providing network access to
-covered software.
-
-The licensing scope of the integrated SmartZone
-components must be reviewed before public distribution.
-
-This README does not grant an additional license
-or replace the original third-party license terms.
-
-### Other External Technologies
-
-SmartZone also uses external libraries and
-frameworks including:
+SmartZone also uses third-party libraries and
+frameworks, including:
 
 - PyTorch
+- TorchVision
 - OpenCV
+- NumPy
+- Requests
 - Django
 - Django REST Framework
+- Pillow
 - Kotlin
 - Jetpack Compose
 - Retrofit
@@ -1342,19 +1722,122 @@ frameworks including:
 - Gson
 
 These components remain subject to their respective
-licenses.
+copyright notices and license terms.
+
+Third-party source files and assets are not relicensed
+by the SmartZone licensing declaration.
+
+Applicable third-party notices and redistribution
+requirements must be preserved when distributing
+the software.
+
+### Source Code Availability
+
+The SmartZone source code is maintained at:
+
+https://github.com/AmiZhae/SmartZone
+
+For distributed or remotely accessible covered versions,
+corresponding source code will be made available to
+the relevant recipients and users in accordance with
+the GNU Affero General Public License.
+
+Source availability will correspond to the applicable
+distributed or deployed software version.
+
+Required build scripts, installation materials,
+configuration templates, and applicable license notices
+will be included as required by the license.
+
+During private development, repository access is
+restricted to authorized users.
+
+Before distributing covered software or providing
+remote access that triggers source availability
+requirements, an appropriate source access mechanism
+must be established.
+
+### Model Weights
+
+Pretrained YOLOv5 model weights are not included
+in this repository.
+
+Users must obtain compatible model weights from
+an authorized source and comply with the applicable
+model licensing terms.
+
+Official YOLOv5 releases:
+
+https://github.com/ultralytics/yolov5/releases
+
+### Private Data and Credentials
+
+The project repository excludes private operational
+data, including:
+
+- Authentication tokens.
+- Secret keys.
+- Account passwords.
+- Private databases.
+- Captured security evidence.
+- Private camera snapshots.
+- Local environment credentials.
+- Private Android signing keys.
+
+These exclusions do not remove the obligation to
+provide corresponding source code and required
+build and installation materials.
+
+### Licensing Contact
+
+For project-related licensing questions, contact
+the maintainer through GitHub:
+
+https://github.com/AmiZhae
+
+---
+
+## AI Usage Disclosure
+
+AI-assisted development tools were used during
+the development of SmartZone.
+
+The areas of assistance included:
+
+- Project planning.
+- System architecture design.
+- Implementation guidance.
+- Source code generation and revision.
+- Debugging and troubleshooting.
+- Android user interface development.
+- REST API integration.
+- Security configuration guidance.
+- Testing procedures.
+- Repository documentation.
+- Experimental evaluation planning.
+
+AI-assisted outputs are subject to developer review,
+functional testing, and verification.
+
+The developer is responsible for the final project
+implementation, integration, testing, and submitted
+results.
+
+Detailed AI usage disclosure will be included in
+the final project documentation.
 
 ---
 
 ## Author
 
-**GitHub:** [AmiZhae](https://github.com/AmiZhae)
-
-**Project:** SmartZone
-
-**Project Type:** University Final-Term Project
-
-**Development Year:** 2026
+| Information      | Details                               |
+| ---------------- | ------------------------------------- |
+| GitHub           | [AmiZhae](https://github.com/AmiZhae) |
+| Project          | SmartZone                             |
+| Project Type     | University Final-Term Project         |
+| Development Year | 2026                                  |
+| Repository       | https://github.com/AmiZhae/SmartZone  |
+| License          | AGPL-3.0-only                         |
 
 ---
 
@@ -1364,18 +1847,10 @@ licenses.
 - PyTorch and OpenCV development communities.
 - Django and Django REST Framework communities.
 - Android and Jetpack Compose development communities.
+- Free Software Foundation for the GNU AGPL-3.0 license.
 - Course instructors for project guidance and feedback.
-
-AI-assisted development tools were used during project
-planning, implementation assistance, debugging,
-interface development, and documentation.
-
-AI-assisted outputs are subject to developer review,
-functional testing, and verification.
-
-Detailed AI usage disclosure will be included in the
-final project documentation.
+- Open-source contributors whose work supports this project.
 
 ---
 
-SmartZone — Intelligent Security Through Event-Based Monitoring.
+**SmartZone — Intelligent Security Through Event-Based Monitoring.**
