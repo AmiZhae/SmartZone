@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
 
 data class LoginUiState(
     val serverUrl: String = if (BuildConfig.DEBUG) {
-        "http://10.0.2.2:8000"
+        "https://amizhae.pythonanywhere.com/"
     } else {
         ""
     },

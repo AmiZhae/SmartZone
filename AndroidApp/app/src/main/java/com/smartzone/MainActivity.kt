@@ -183,7 +183,7 @@ fun SessionLoadingScreen() {
                 Spacer(Modifier.height(24.dp))
 
                 Text(
-                    text = "SmartZone AI",
+                    text = "SmartZone",
                     color = SmartZoneTextPrimary,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold

@@ -1118,7 +1118,7 @@ private fun DiagnosticsFooter(
         Spacer(Modifier.height(6.dp))
 
         Text(
-            text = "SmartZone AI · Connection Diagnostics",
+            text = "SmartZone · Connection Diagnostics",
             color = SmartZoneTextMuted,
             fontSize = 10.sp
         )

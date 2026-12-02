@@ -67,7 +67,7 @@ fun LoginScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Shield,
-                    contentDescription = "SmartZone AI logo",
+                    contentDescription = "SmartZone logo",
                     tint = SmartZonePrimary,
                     modifier = Modifier.size(54.dp)
                 )
@@ -80,16 +80,14 @@ fun LoginScreen(
             ) {
 
                 Text(
-                    text = "SmartZone",
+                    text = "Smart",
                     color = SmartZoneTextPrimary,
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold
                 )
 
-                Spacer(Modifier.width(7.dp))
-
                 Text(
-                    text = "AI",
+                    text = "Zone",
                     color = SmartZonePrimary,
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold
@@ -145,7 +143,8 @@ fun LoginScreen(
                     enabled = !uiState.isLoading,
                     singleLine = true,
                     placeholder = {
-                        Text("http://10.0.2.2:8000")
+                        Text("https://amizhae.pythonanywhere.com/")
+                        
                     },
                     leadingIcon = {
                         Icon(
@@ -370,7 +369,7 @@ fun LoginScreen(
             Spacer(Modifier.height(12.dp))
 
             Text(
-                text = "SmartZone AI v1.0.0",
+                text = "SmartZone v1.0.0",
                 color = SmartZoneTextMuted,
                 fontSize = 11.sp,
                 textAlign = TextAlign.Center

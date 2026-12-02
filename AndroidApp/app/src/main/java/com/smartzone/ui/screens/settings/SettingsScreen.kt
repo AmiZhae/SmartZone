@@ -2396,7 +2396,7 @@ private fun SettingsLogoutButton(
 private fun SettingsFooter() {
 
     Text(
-        text = "SmartZone AI · Version 1.0.0",
+        text = "SmartZone · Version 1.0.0",
         color = SmartZoneTextMuted,
         fontSize = 11.sp,
         textAlign = TextAlign.Center,

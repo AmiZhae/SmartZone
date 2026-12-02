@@ -680,16 +680,14 @@ private fun SmartZoneHeader(
                 ) {
 
                     Text(
-                        text = "SmartZone",
+                        text = "Smart",
                         color = SmartZoneTextPrimary,
                         fontSize = 21.sp,
                         fontWeight = FontWeight.Bold
                     )
 
-                    Spacer(Modifier.width(5.dp))
-
                     Text(
-                        text = "AI",
+                        text = "Zone",
                         color = SmartZonePrimary,
                         fontSize = 21.sp,
                         fontWeight = FontWeight.Bold
