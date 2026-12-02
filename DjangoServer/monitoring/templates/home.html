@@ -1,0 +1,959 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="SmartZone - Intelligent Event-Based Restricted Zone Monitoring System">
+
+    <meta name="theme-color" content="#080f1e">
+
+    <title>SmartZone | Intelligent Security Monitoring</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="{% static 'monitoring/smartzone_logo.png' %}">
+
+    <style>
+        :root {
+            --background: #080f1e;
+            --surface: #111c2e;
+            --surface-light: #162438;
+            --primary: #22d3ee;
+            --primary-dark: #0891b2;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --border: #26364b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            width: min(1120px, 90%);
+            margin: 0 auto;
+        }
+
+        /* NAVIGATION */
+
+        header {
+            border-bottom: 1px solid var(--border);
+            background: rgba(8, 15, 30, 0.96);
+        }
+
+        .navbar {
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+        }
+
+        .brand img {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+
+        .brand span {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            font-size: 14px;
+            color: var(--muted);
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-admin {
+            padding: 10px 18px;
+            border: 1px solid var(--primary-dark);
+            border-radius: 8px;
+            color: var(--primary) !important;
+        }
+
+        /* HERO */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 85px 0 90px;
+            text-align: center;
+            background:
+                radial-gradient(
+                    ellipse at 50% 20%,
+                    rgba(8, 145, 178, 0.15),
+                    transparent 65%
+                );
+        }
+
+        .hero-logo {
+            width: 145px;
+            height: 145px;
+            object-fit: contain;
+            border-radius: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 0 60px rgba(34, 211, 238, 0.12);
+        }
+
+        .eyebrow {
+            display: inline-block;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 7vw, 76px);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -2px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 span {
+            display: block;
+            color: var(--primary);
+        }
+
+        .hero-description {
+            max-width: 680px;
+            margin: 0 auto;
+            color: var(--muted);
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 32px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 25px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .button-primary {
+            background: var(--primary);
+            color: #080f1e;
+        }
+
+        .button-primary:hover {
+            background: #67e8f9;
+            transform: translateY(-2px);
+        }
+
+        .button-secondary {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .button-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* TECHNOLOGY STRIP */
+
+        .technology-strip {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            padding: 24px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* SECTIONS */
+
+        .section {
+            padding: 80px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 42px;
+        }
+
+        .section-header h2 {
+            font-size: clamp(28px, 4vw, 38px);
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .section-header p {
+            color: var(--muted);
+            max-width: 650px;
+            margin: auto;
+        }
+
+        /* FEATURE CARDS */
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            transition: all 0.25s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary-dark);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(34, 211, 238, 0.08);
+            border: 1px solid rgba(34, 211, 238, 0.15);
+            color: var(--primary);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .feature-icon svg {
+            width: 26px;
+            height: 26px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        /* ARCHITECTURE */
+
+        .architecture-section {
+            background: #0b1424;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .architecture {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .system-card {
+            height: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px 20px;
+            text-align: center;
+        }
+
+        .system-number {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .system-card h3 {
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        .system-card p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .system-tech {
+            display: inline-block;
+            margin-top: 18px;
+            color: var(--primary);
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            background: rgba(34, 211, 238, 0.08);
+        }
+
+        .connector {
+            color: var(--primary);
+            text-align: center;
+        }
+
+        .connector span {
+            display: block;
+            font-size: 30px;
+        }
+
+        .connector small {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        /* ACCESS */
+
+        .access-panel {
+            background:
+                linear-gradient(
+                    135deg,
+                    #11253a,
+                    #111c2e
+                );
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px 25px;
+            text-align: center;
+        }
+
+        .access-panel h2 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .access-panel p {
+            max-width: 620px;
+            margin: 0 auto 25px;
+            color: var(--muted);
+        }
+
+        .access-note {
+            margin-top: 18px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* FOOTER */
+
+        footer {
+            padding: 30px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .footer-content p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .footer-brand {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 900px) {
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .architecture {
+                grid-template-columns: 1fr;
+                max-width: 500px;
+                margin: auto;
+            }
+
+            .connector span {
+                transform: rotate(90deg);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                min-height: 70px;
+            }
+
+            .brand {
+                font-size: 20px;
+            }
+
+            .nav-links {
+                gap: 10px;
+            }
+
+            .nav-links .nav-section {
+                display: none;
+            }
+
+            .nav-admin {
+                padding: 8px 12px;
+                font-size: 12px !important;
+            }
+
+            .hero {
+                padding: 60px 0;
+            }
+
+            .hero-logo {
+                width: 115px;
+                height: 115px;
+            }
+
+            .hero-description {
+                font-size: 15px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 55px 0;
+            }
+
+            .technology-strip {
+                gap: 15px;
+                font-size: 12px;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <header>
+        <div class="container navbar">
+
+            <a href="{% url 'home' %}" class="brand">
+                <img
+                    src="{% static 'monitoring/smartzone_logo.png' %}"
+                    alt="SmartZone logo">
+                SmartZone
+            </a>
+
+            <nav class="nav-links" aria-label="Main navigation">
+
+                <a href="#features" class="nav-section">
+                    Features
+                </a>
+
+                <a href="#architecture" class="nav-section">
+                    Architecture
+                </a>
+
+                <a href="{% url 'admin:index' %}"
+                   class="nav-admin">
+                    Admin Portal
+                </a>
+
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- HERO SECTION -->
+
+    <main>
+
+        <section class="hero">
+
+            <div class="container">
+
+                <img
+                    class="hero-logo"
+                    src="{% static 'monitoring/smartzone_logo.png' %}"
+                    alt="SmartZone security shield">
+
+                <div>
+                    <span class="eyebrow">
+                        Intelligent Security Monitoring
+                    </span>
+                </div>
+
+                <h1>
+                    Smarter Detection.
+                    <span>Safer Zones.</span>
+                </h1>
+
+                <p class="hero-description">
+                    SmartZone is an intelligent event-based
+                    restricted zone monitoring system that
+                    combines AI-powered person detection,
+                    cloud-based security event management
+                    and remote Android monitoring.
+                </p>
+
+                <div class="hero-actions">
+
+                    <a href="{% url 'admin:index' %}"
+                       class="button button-primary">
+                        Open Admin Portal
+                    </a>
+
+                    <a href="#features"
+                       class="button button-secondary">
+                        Explore System
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- TECHNOLOGY STACK -->
+
+        <div class="technology-strip">
+            <span>YOLOv5</span>
+            <span>OpenCV</span>
+            <span>Django REST</span>
+            <span>PythonAnywhere</span>
+            <span>Kotlin</span>
+            <span>Jetpack Compose</span>
+        </div>
+
+
+        <!-- FEATURES -->
+
+        <section class="section" id="features">
+
+            <div class="container">
+
+                <div class="section-header">
+
+                    <span class="eyebrow">
+                        Core Capabilities
+                    </span>
+
+                    <h2>Intelligent Security Features</h2>
+
+                    <p>
+                        Designed to transform camera observations
+                        into meaningful security events.
+                    </p>
+
+                </div>
+
+                <div class="feature-grid">
+
+                    <!-- FEATURE 1 -->
+
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M4 8V4h4M16 4h4v4
+                                         M20 16v4h-4M8 20H4v-4"/>
+                                <circle cx="12" cy="10" r="3"/>
+                                <path d="M7 18v-1a5 5 0 0 1 10 0v1"/>
+                            </svg>
+                        </div>
+
+                        <h3>AI Person Detection</h3>
+
+                        <p>
+                            Uses the YOLOv5 object detection
+                            model to identify people from
+                            webcam input in real time.
+                        </p>
+
+                    </article>
+
+
+                    <!-- FEATURE 2 -->
+
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="3" y="3"
+                                      width="18" height="18"
+                                      rx="2"
+                                      stroke-dasharray="4 3"/>
+                                <circle cx="12" cy="12" r="4"/>
+                                <path d="M12 10v4M10 12h4"/>
+                            </svg>
+                        </div>
+
+                        <h3>Virtual Restricted Zone</h3>
+
+                        <p>
+                            Allows operators to define a
+                            restricted monitoring area and
+                            detect whether a person enters
+                            or exits the selected zone.
+                        </p>
+
+                    </article>
+
+
+                    <!-- FEATURE 3 -->
+
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M3 12h4l3-7
+                                         4 14 3-7h4"/>
+                            </svg>
+                        </div>
+
+                        <h3>Event-Based Detection</h3>
+
+                        <p>
+                            Applies debounce logic to stabilize
+                            zone transitions and generate
+                            entry and exit events instead of
+                            recording every detection frame.
+                        </p>
+
+                    </article>
+
+
+                    <!-- FEATURE 4 -->
+
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M6 18a5 5 0 1 1 1-10
+                                         6 6 0 0 1 11 2
+                                         4 4 0 0 1 0 8H6"/>
+                                <path d="M12 16V9
+                                         M9 12l3-3 3 3"/>
+                            </svg>
+                        </div>
+
+                        <h3>Cloud Event Management</h3>
+
+                        <p>
+                            Automatically uploads security
+                            event metadata and evidence images
+                            to a Django REST API hosted on
+                            PythonAnywhere.
+                        </p>
+
+                    </article>
+
+
+                    <!-- FEATURE 5 -->
+
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="6" y="2"
+                                      width="12" height="20"
+                                      rx="2"/>
+                                <path d="M10 18h4
+                                         M9 7h6M9 11h6"/>
+                            </svg>
+                        </div>
+
+                        <h3>Remote Android Monitoring</h3>
+
+                        <p>
+                            Provides remote access to security
+                            statistics, camera snapshots,
+                            connection status, zone occupancy
+                            and event history.
+                        </p>
+
+                    </article>
+
+
+                    <!-- FEATURE 6 -->
+
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 2l9 4v6
+                                         c0 5-5 9-9 10
+                                         -4-1-9-5-9-10V6z"/>
+                                <path d="M8 12l3 3 5-6"/>
+                            </svg>
+                        </div>
+
+                        <h3>Protected System Access</h3>
+
+                        <p>
+                            Uses token-based API authentication,
+                            HTTPS communication and protected
+                            evidence endpoints to restrict
+                            unauthorized access.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SYSTEM ARCHITECTURE -->
+
+        <section
+            class="section architecture-section"
+            id="architecture">
+
+            <div class="container">
+
+                <div class="section-header">
+
+                    <span class="eyebrow">
+                        Connected Architecture
+                    </span>
+
+                    <h2>How SmartZone Works</h2>
+
+                    <p>
+                        Three integrated components connect
+                        local AI detection with cloud services
+                        and remote mobile monitoring.
+                    </p>
+
+                </div>
+
+                <div class="architecture">
+
+                    <article class="system-card">
+
+                        <div class="system-number">
+                            SYSTEM 01
+                        </div>
+
+                        <h3>Edge System</h3>
+
+                        <p>
+                            Webcam input<br>
+                            AI person detection<br>
+                            Restricted zone analysis<br>
+                            Security event generation
+                        </p>
+
+                        <span class="system-tech">
+                            Python · YOLOv5 · OpenCV
+                        </span>
+
+                    </article>
+
+
+                    <div class="connector">
+                        <span>&rarr;</span>
+                        <small>HTTPS POST</small>
+                    </div>
+
+
+                    <article class="system-card">
+
+                        <div class="system-number">
+                            SYSTEM 02
+                        </div>
+
+                        <h3>Service System</h3>
+
+                        <p>
+                            REST API<br>
+                            Event database<br>
+                            Evidence image storage<br>
+                            Token authentication
+                        </p>
+
+                        <span class="system-tech">
+                            Django · PythonAnywhere
+                        </span>
+
+                    </article>
+
+
+                    <div class="connector">
+                        <span>&harr;</span>
+                        <small>HTTPS GET</small>
+                    </div>
+
+
+                    <article class="system-card">
+
+                        <div class="system-number">
+                            SYSTEM 03
+                        </div>
+
+                        <h3>Client System</h3>
+
+                        <p>
+                            Security dashboard<br>
+                            Camera monitoring<br>
+                            Filtered event history<br>
+                            Evidence image viewer
+                        </p>
+
+                        <span class="system-tech">
+                            Kotlin · Jetpack Compose
+                        </span>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ADMINISTRATION ACCESS -->
+
+        <section class="section">
+
+            <div class="container">
+
+                <div class="access-panel">
+
+                    <span class="eyebrow">
+                        Authorized Access
+                    </span>
+
+                    <h2>SmartZone Administration</h2>
+
+                    <p>
+                        Authorized administrators can access
+                        the management portal to review
+                        security events, camera records
+                        and system data.
+                    </p>
+
+                    <a href="{% url 'admin:index' %}"
+                       class="button button-primary">
+                        Access Administration Portal
+                    </a>
+
+                    <div class="access-note">
+                        Authentication is required to access
+                        protected system data.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <div class="container footer-content">
+
+            <div>
+                <div class="footer-brand">
+                    SmartZone
+                </div>
+
+                <p>
+                    Intelligent Event-Based Restricted
+                    Zone Monitoring System
+                </p>
+            </div>
+
+            <p>
+                &copy; 2026 SmartZone.
+                Mobile/WebService Project.
+            </p>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>
