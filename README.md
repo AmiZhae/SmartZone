@@ -1096,7 +1096,7 @@ Private operational data, authentication credentials, databases, and captured se
 | Developer        | AmiZhae                               |
 | GitHub           | [AmiZhae](https://github.com/AmiZhae) |
 | Project          | SmartZone                             |
-| Project Type     | University Final-Term Project         |
+| Project Type     | Mobile/Web Service Project Final      |
 | Development Year | 2026                                  |
 | License          | AGPL-3.0-only                         |
 
