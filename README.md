@@ -1373,7 +1373,7 @@ https://github.com/AmiZhae/SmartZone
 
 ### Cloud Service URL
 
-To be added after successful PythonAnywhere deployment.
+https://amizhae.pythonanywhere.com/
 
 ### Production Verification
 
