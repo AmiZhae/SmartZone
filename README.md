@@ -324,7 +324,7 @@ The following structure shows the main project directories and selected source f
 ```text
 SmartZone/
 │
-├── EdgeSystem/
+├── Edge_System/
 │   ├── main.py
 │   ├── config.json
 │   ├── event_uploader.py
@@ -337,7 +337,7 @@ SmartZone/
 │       ├── requirements.txt
 │       └── LICENSE
 │
-├── DjangoServer/
+├── Service_System/
 │   ├── manage.py
 │   ├── requirements.txt
 │   ├── smartzone_server/
@@ -355,7 +355,7 @@ SmartZone/
 │       ├── views.py
 │       └── tests.py
 │
-├── AndroidApp/
+├── Client_System/
 │   ├── app/
 │   │   └── src/
 │   │       ├── debug/
@@ -430,7 +430,7 @@ Repository access requires authorization if the repository is private.
 Navigate to the Edge System directory:
 
 ```powershell
-cd EdgeSystem
+cd Edge_System
 ```
 
 Create a Python virtual environment:
@@ -473,7 +473,7 @@ https://github.com/ultralytics/yolov5/releases
 Place the model file in:
 
 ```text
-EdgeSystem/yolov5/yolov5s.pt
+Edge_System/yolov5/yolov5s.pt
 ```
 
 Verify that the file exists:
@@ -522,11 +522,11 @@ The zone configuration is stored in `config.json`.
 
 ### 6. Configure the Android Application
 
-Open the `AndroidApp` directory using Android Studio.
+Open the `Client_System` directory using Android Studio.
 
 Allow Android Studio to synchronize the Gradle dependencies.
 
-Alternatively, build the debug APK using PowerShell from the AndroidApp directory:
+Alternatively, build the debug APK using PowerShell from the Client_System directory:
 
 ```powershell
 .\gradlew :app:assembleDebug
@@ -535,7 +535,7 @@ Alternatively, build the debug APK using PowerShell from the AndroidApp director
 The generated APK is located at:
 
 ```text
-AndroidApp/app/build/outputs/apk/debug/app-debug.apk
+Client_System/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Install the APK on an Android device.
@@ -566,10 +566,10 @@ The Edge System must be running to provide updated camera monitoring information
 
 The deployed PythonAnywhere service can be used directly without running Django locally.
 
-For local development, navigate to the DjangoServer directory:
+For local development, navigate to the Service_System directory:
 
 ```powershell
-cd DjangoServer
+cd Service_System
 ```
 
 Create and activate a virtual environment:
@@ -1063,11 +1063,11 @@ SmartZone integrates YOLOv5 as an external object detection component.
 | Upstream commit | cb2f17fd                               |
 | License         | GNU Affero General Public License v3.0 |
 | Integration     | Vendored upstream source code          |
-| Location        | EdgeSystem/yolov5/                     |
+| Location        | Edge_System/yolov5/                     |
 
 The original YOLOv5 source code and applicable copyright and license notices are retained in the repository.
 
-See the [YOLOv5 License](EdgeSystem/yolov5/LICENSE) for more information.
+See the [YOLOv5 License](Edge_System/yolov5/LICENSE) for more information.
 
 SmartZone does not claim ownership of the original YOLOv5 source code.
 
