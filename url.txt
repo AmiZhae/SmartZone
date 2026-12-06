@@ -1,0 +1,18 @@
+Project Name: SmartZone
+Intelligent Event-Based Restricted Zone Monitoring System
+
+Student Name: AHMAD AMIRUL ZHARIF
+Student ID: 2023100257
+
+Service URL:
+https://amizhae.pythonanywhere.com/
+
+Source Code Git URL:
+https://github.com/AmiZhae/SmartZone
+
+Evaluator Account:
+Username: test_account
+Access Level: Read-only
+Authentication Method: API Token
+
+The evaluator authentication token will be provided separately through a secure submission channel.
