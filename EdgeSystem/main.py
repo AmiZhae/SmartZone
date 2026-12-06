@@ -25,7 +25,7 @@ from zone_state import (
 
 
 # ============================================================
-# SMARTZONE AI - EDGE MONITORING SYSTEM
+# SMARTZONE - EDGE MONITORING SYSTEM
 # ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -49,7 +49,7 @@ CONFIDENCE_THRESHOLD = 0.45
 ENTRY_CONFIRM_FRAMES = 5
 EXIT_CONFIRM_SECONDS = 2.0
 
-WINDOW_NAME = "SmartZone AI - Security Monitoring"
+WINDOW_NAME = "SmartZone - Security Monitoring"
 
 DEFAULT_ZONE = [0.30, 0.20, 0.75, 0.85]
 
@@ -391,7 +391,7 @@ def load_model():
             f"YOLOv5 weights not found: {MODEL_PATH}"
         )
 
-    print("[SmartZone AI] Loading YOLOv5...")
+    print("[SmartZone] Loading YOLOv5...")
 
     model = torch.hub.load(
         str(YOLO_DIR),
@@ -403,7 +403,7 @@ def load_model():
     model.conf = CONFIDENCE_THRESHOLD
     model.classes = [0]
 
-    print("[SmartZone AI] YOLOv5 loaded.")
+    print("[SmartZone] YOLOv5 loaded.")
 
     return model
 
@@ -526,7 +526,7 @@ def main():
 
     print()
     print("================================")
-    print(" SMARTZONE AI MONITORING STARTED")
+    print(" SMARTZONE MONITORING STARTED")
     print("================================")
     print("Mouse Drag : Draw restricted zone")
     print("S          : Save new zone")
@@ -758,7 +758,7 @@ def main():
                 zone_state_manager.reset()
 
     except KeyboardInterrupt:
-        print("\n[SmartZone AI] Interrupted by user.")
+        print("\n[SmartZone] Interrupted by user.")
 
     finally:
         # Mark the occupancy unknown before shutting down.
@@ -770,7 +770,7 @@ def main():
         snapshot_uploader.stop()
         sync_worker.stop()
 
-        print("[SmartZone AI] Monitoring stopped.")
+        print("[SmartZone] Monitoring stopped.")
 
 
 if __name__ == "__main__":
